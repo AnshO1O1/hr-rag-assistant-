@@ -1,0 +1,11 @@
+cat <<EOF > .gitignore
+venv/
+db/
+node_modules/
+data/documents/
+__pycache__/
+*.pdf
+*.log
+.env
+.DS_Store
+EOF

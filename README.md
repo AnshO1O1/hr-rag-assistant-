@@ -1,44 +1,47 @@
 # AI HR Onboarding Assistant (RAG-Based System)
 
-A production-ready Retrieval-Augmented Generation (RAG) system for HR onboarding.
+A production-ready **Retrieval-Augmented Generation (RAG)** system for HR onboarding.  
 Supports document upload, semantic search, query categorization, and source-grounded AI answers.
 
-====================================================================
+---
 
-SYSTEM ARCHITECTURE
+## 🏗 System Architecture
 
+```
 Client (Frontend)
      |
      v
 FastAPI Backend
      |
-     |-- Document Ingestion
-     |     |-- Text Extraction
-     |     |-- Chunking
-     |     |-- Embeddings (HuggingFace)
+     ├── Document Ingestion
+     │     ├── Text Extraction
+     │     ├── Chunking
+     │     └── Embeddings (HuggingFace)
      |
-     |-- ChromaDB (Persistent Vector Store)
+     ├── ChromaDB (Persistent Vector Store)
      |
-     |-- Query Categorizer
+     ├── Query Categorizer
      |
-     |-- OpenAI LLM (gpt-4o-mini)
+     └── OpenAI LLM (gpt-4o-mini)
+```
 
-====================================================================
+---
 
-TECH STACK
+## 🧰 Tech Stack
 
-- Python 3.12
-- FastAPI
-- LangChain (v0.2+)
-- ChromaDB
-- HuggingFace Sentence Transformers
-- OpenAI GPT-4o-mini
-- Uvicorn
+- **Language**: Python 3.12
+- **Backend**: FastAPI
+- **LLM Framework**: LangChain (v0.2+)
+- **Vector Database**: ChromaDB
+- **Embeddings**: HuggingFace Sentence Transformers
+- **LLM**: OpenAI GPT-4o-mini
+- **Server**: Uvicorn
 
-====================================================================
+---
 
-PROJECT STRUCTURE
+## 📁 Project Structure
 
+```
 backend/
 ├── main.py
 ├── rag.py
@@ -46,86 +49,106 @@ backend/
 ├── query_categorizer.py
 ├── data/
 │   └── documents/
-├── db/                     (Chroma persistent storage)
+├── db/                     # Chroma persistent storage
 ├── venv/
 └── README.md
+```
 
-====================================================================
+> ⚠️ `venv/`, `db/`, and uploaded documents are runtime-generated and **must not be committed**.
 
-ENVIRONMENT VARIABLES (MANDATORY)
+---
 
-This application WILL NOT RUN without an OpenAI API key.
+## 🔑 Environment Variables (Mandatory)
 
-Linux / macOS:
+This application **will not run** without an OpenAI API key.
+
+**Linux / macOS**
+```
 export OPENAI_API_KEY="sk-xxxxxxxxxxxxxxxx"
+```
 
-Windows PowerShell:
+**Windows PowerShell**
+```
 setx OPENAI_API_KEY "sk-xxxxxxxxxxxxxxxx"
+```
 
 Restart the terminal after setting the key.
 
-====================================================================
+---
 
-BACKEND SETUP
+## ⚙️ Backend Setup
 
-1) Create Virtual Environment
-
+### 1️⃣ Create Virtual Environment
+```
 python3.12 -m venv venv
 source venv/bin/activate
-(Windows: venv\Scripts\activate)
+# Windows: venv\Scripts\activate
+```
 
-------------------------------------------------------------
-
-2) Install Dependencies
-
+### 2️⃣ Install Dependencies
+```
 pip install --upgrade pip
 pip install fastapi uvicorn langchain langchain-core langchain-community \
 langchain-openai langchain-huggingface chromadb sentence-transformers \
 python-multipart pypdf
+```
 
-------------------------------------------------------------
-
-3) Run the Backend
-
+### 3️⃣ Run the Backend
+```
 uvicorn main:app --reload
+```
 
-Server URL:
+Server will be available at:
+```
 http://127.0.0.1:8000
+```
 
-====================================================================
+---
 
-API ENDPOINTS
+## 🔌 API Endpoints
 
-UPLOAD DOCUMENT
+### 📤 Upload Document
+```
 POST /upload
-Form-Data:
-- file: PDF / DOCX / TXT
+```
+**Form-Data**
+- `file`: PDF / DOCX / TXT
 
-------------------------------------------------------------
+---
 
-ASK QUESTION
+### ❓ Ask Question
+```
 POST /ask
-Query Param:
+```
+**Query Parameter**
+```
 query=What is the leave policy?
+```
 
-Response:
+**Response**
+```
 {
   "question": "...",
   "category": "HR Policy",
   "answer": "...",
   "sources": ["employee_handbook.pdf"]
 }
+```
 
-------------------------------------------------------------
+---
 
-DELETE DOCUMENT
+### 🗑 Delete Document
+```
 DELETE /delete
-Query Param:
+```
+**Query Parameter**
+```
 document_name=employee_handbook.pdf
+```
 
-====================================================================
+---
 
-RAG FLOW (HOW ANSWERS ARE GENERATED)
+## 🧠 RAG Flow (How Answers Are Generated)
 
 1. User query is categorized
 2. Relevant chunks are retrieved from ChromaDB
@@ -134,29 +157,30 @@ RAG FLOW (HOW ANSWERS ARE GENERATED)
 5. Sources are returned with the answer
 
 If no relevant context is found:
+```
 "I don’t have information on this in the provided documents."
+```
 
-====================================================================
+---
 
-FRONTEND USAGE (BASIC)
+## 🌐 Frontend Usage (Basic)
 
 Example fetch request:
-
+```
 fetch("http://localhost:8000/ask?query=Leave policy")
-.then(res => res.json())
-.then(data => console.log(data));
+  .then(res => res.json())
+  .then(data => console.log(data));
+```
 
 Enable CORS if frontend runs separately.
 
+---
 
-
-====================================================================
-
-Future Improvements
+## 🚀 Future Improvements
 
 - Lazy-load LLM to avoid startup crashes
 - Add rate limiting
-- Add logging
+- Add structured logging
 - Dockerize backend
 - Add Redis caching
 - Add authentication & authorization

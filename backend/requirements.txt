@@ -3,10 +3,13 @@ uvicorn
 langchain
 langchain-community
 langchain-openai
+langchain-huggingface
 chromadb
 sentence-transformers
+categorizer
 pydantic
 python-multipart
 pdfplumber
 python-docx
 python-dotenv
+langchain-text-splitters

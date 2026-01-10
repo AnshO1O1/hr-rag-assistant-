@@ -1,62 +1,74 @@
+import os
 from langchain_community.vectorstores import Chroma
 from langchain_openai import ChatOpenAI
-from langchain.embeddings import HuggingFaceEmbeddings
-from langchain.chains import RetrievalQA
-import os
+from langchain_huggingface import HuggingFaceEmbeddings
+from langchain_core.prompts import PromptTemplate
+from langchain_core.runnables import RunnablePassthrough
+
 
 DB_DIR = "db"
 
+# 1. Setup Embeddings
 embedding_model = HuggingFaceEmbeddings(
     model_name="sentence-transformers/all-MiniLM-L6-v2"
 )
 
+# 2. Setup Vector DB
 vector_db = Chroma(
     persist_directory=DB_DIR,
     embedding_function=embedding_model
 )
 
+# 3. Setup LLM
 llm = ChatOpenAI(
     temperature=0,
-    model="gpt-4o-mini"  # can change later
+    model="gpt-4o-mini"
 )
 
 def add_documents(docs):
     vector_db.add_documents(docs)
-    vector_db.persist()
-
+    # vector_db.persist()  <-- REMOVED: Auto-saves in newer versions
 
 def delete_document(source_name: str):
-    vector_db._collection.delete(where={"source": source_name})
-    vector_db.persist()
-
+    # Depending on chroma version, getting the collection might vary, 
+    # but this is the standard community way:
+    ids_to_delete = []
+    # Search for docs with this source to get their IDs
+    results = vector_db.get(where={"source": source_name})
+    if results['ids']:
+        vector_db.delete(ids=results['ids'])
 
 def answer_query(query: str):
-    retriever = vector_db.as_retriever(
-        search_kwargs={"k": 4}
+    retriever = vector_db.as_retriever(search_kwargs={"k": 4})
+
+    prompt = PromptTemplate.from_template(
+        """Use the following context to answer the question.
+If you don't know the answer, say you don't know.
+
+Context:
+{context}
+
+Question:
+{question}
+
+Answer:"""
     )
 
-    qa = RetrievalQA.from_chain_type(
-        llm=llm,
-        retriever=retriever,
-        return_source_documents=True
-    )
-
-    result = qa.invoke(query)
-
-    if not result["source_documents"]:
-        return {
-            "answer": "I don’t have information on this in the provided documents.",
-            "sources": []
+    chain = (
+        {
+            "context": retriever,
+            "question": RunnablePassthrough()
         }
-
-    sources = list(
-        set(
-            doc.metadata["source"]
-            for doc in result["source_documents"]
-        )
+        | prompt
+        | llm
     )
+
+    result = chain.invoke(query)
+
+    docs = retriever.get_relevant_documents(query)
+    sources = list(set(doc.metadata.get("source", "Unknown") for doc in docs))
 
     return {
-        "answer": result["result"],
+        "answer": result.content if hasattr(result, "content") else result,
         "sources": sources
     }

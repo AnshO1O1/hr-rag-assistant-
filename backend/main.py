@@ -2,7 +2,7 @@ import os
 from fastapi import FastAPI, UploadFile, File
 from ingest import extract_text, chunk_document
 from rag import add_documents, answer_query, delete_document
-from categorizer import categorize_query
+from query_categorizer import categorize_query
 
 app = FastAPI(title="AI HR Onboarding Assistant")
 
